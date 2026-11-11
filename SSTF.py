@@ -1,4 +1,4 @@
-from scan import calculate_movement
+from SCAN import calculate_movement
 
 def print_sstf_results(initial_head, requests, sequence, movements, total_movement):
     """Formatted output for the SSTF algorithm."""
