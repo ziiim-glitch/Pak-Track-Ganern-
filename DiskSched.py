@@ -1,8 +1,8 @@
 
 import sys
-from scan import run_scan
-from fcfs import run_fcfs
-from sstf import run_sstf
+from SCAN import run_scan
+from FCFS import run_fcfs
+from SSTF import run_sstf
 
 def main():
     print("==================================================")
