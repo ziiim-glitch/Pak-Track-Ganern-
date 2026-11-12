@@ -13,7 +13,7 @@ def calculate_movement(sequence, initial_head):
     return movements, total_movement
 
 def print_scan_results(initial_head, requests, sequence, movements, total_movement, direction):
-    """Formatted output for SCAN algorithm[cite: 1]."""
+    """Formatted output for SCAN algorithm."""
     print(f"\n==================================================")
     print(f"    RESULT: SCAN (ELEVATOR) - Moving {direction.capitalize()}   ")
     print(f"==================================================")
@@ -28,17 +28,18 @@ def print_scan_results(initial_head, requests, sequence, movements, total_moveme
     print("-" * 40)
     print(f"Total Head Movement   : {total_movement} cylinders\n")
 
-def run_scan(initial_head, requests, disk_min=0, disk_max=199):
+def run_scan(initial_head, requests, disk_min=0, disk_max=199, direction=None):
     """Main SCAN algorithm logic with strict boundary handling."""
     
-    print("\n--- SCAN (Elevator) Configuration ---")
-    print(f"Disk Range: {disk_min} to {disk_max}")
-    print("Select initial head direction:")
-    print("[1] Right / High (towards Maximum Cylinder)")
-    print("[2] Left / Low (towards Minimum Cylinder)")
-    
-    dir_choice = input("Enter direction choice (1 or 2, default is 1): ").strip()
-    direction = "right" if dir_choice != '2' else "left"
+    if direction is None:
+        print("\n--- SCAN (Elevator) Configuration ---")
+        print(f"Disk Range: {disk_min} to {disk_max}")
+        print("Select initial head direction:")
+        print("[1] Right / High (towards Maximum Cylinder)")
+        print("[2] Left / Low (towards Minimum Cylinder)")
+        
+        dir_choice = input("Enter direction choice (1 or 2, default is 1): ").strip()
+        direction = "right" if dir_choice != '2' else "left"
     
     # Sort requests
     sorted_reqs = sorted(requests)
@@ -49,7 +50,7 @@ def run_scan(initial_head, requests, disk_min=0, disk_max=199):
     
     if direction == "right":
         sequence.extend(right)
-        # Reach the disk boundary before reversing, per project instructions[cite: 1]
+        # Reach the disk boundary before reversing, per project instructions
         if disk_max not in sequence and (not right or right[-1] != disk_max):
             sequence.append(disk_max)
         sequence.extend(sorted(left, reverse=True))
@@ -61,3 +62,5 @@ def run_scan(initial_head, requests, disk_min=0, disk_max=199):
         
     movements, total_movement = calculate_movement(sequence, initial_head)
     print_scan_results(initial_head, requests, sequence, movements, total_movement, direction)
+
+    return sequence, movements, total_movement, direction
