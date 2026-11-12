@@ -1,4 +1,3 @@
-
 import sys
 from SCAN import run_scan
 from FCFS import run_fcfs
