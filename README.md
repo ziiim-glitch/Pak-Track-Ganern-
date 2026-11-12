@@ -10,5 +10,5 @@ Pak! Track, Ganern! is a Python-based Operating Systems disk scheduling simulato
 - **Animated Platter & Actuator Visual:** Renders a custom metallic-themed HUD alongside a composite HDD platter and rotating actuator arm, smoothly interpolating arm rotation angles between outer and inner cylinders while highlighting the active step in the results table.
 
 ## Tech Stack
-- **Language:** Python 3[cite: 1, 2, 3, 4, 5]
+- **Language:** Python
 - **GUI & Graphics:** Tkinter and Pillow
