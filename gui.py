@@ -115,7 +115,7 @@ class DiskSimulatorGUI:
         self.output_tree.heading("algorithm", text="Algorithm")
         self.output_tree.heading("from", text="From")
         self.output_tree.heading("to", text="To")
-        self.output_tree.heading("movement", text="Movement")
+        self.output_tree.heading("movement", text="Distance (Cylinders)")
 
         self.output_tree.column("algorithm", width=130, anchor=tk.W)
         self.output_tree.column("from", width=65, anchor=tk.CENTER)
