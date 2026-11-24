@@ -23,7 +23,6 @@ INNER_ANGLE = -17.0
 ANIMATION_STEPS = 24
 FRAME_DELAY_MS = 16
 
-# Rich brushed-steel + deep slate + electric cyan/amber accents
 PALETTE = {
     "bg_app": "#0F141C",
     "bg_header_top": "#182232",
@@ -497,7 +496,6 @@ class DiskSimulatorGUI:
         sub_font = pick_font(["Segoe UI", "SF Pro Text", "Inter", "DejaVu Sans", "Arial"], 10)
         badge_font = pick_font(["Cascadia Code", "Fira Code", "Consolas", "Courier New"], 8, "bold")
 
-        # --- GRADIENT TOP BANNER ---
         header_frame = tk.Frame(
             self.root,
             height=74,
@@ -615,7 +613,6 @@ class DiskSimulatorGUI:
             fg=PALETTE["text_muted"],
         ).pack(anchor=tk.W, pady=(4, 0))
 
-        # COLUMN 2: OUTPUT RESULTS
         output_frame = ttk.LabelFrame(main_container, text="  Movement Log  ", padding=(14, 12, 14, 12))
         main_container.add(output_frame, weight=2)
 
@@ -635,7 +632,7 @@ class DiskSimulatorGUI:
         self.output_tree.heading("algorithm", text="Algorithm")
         self.output_tree.heading("from", text="From")
         self.output_tree.heading("to", text="To")
-        self.output_tree.heading("movement", text="Seek Distance")
+        self.output_tree.heading("movement", text="Distance")
 
         self.output_tree.column("algorithm", width=145, anchor=tk.W)
         self.output_tree.column("from", width=65, anchor=tk.CENTER)
@@ -657,8 +654,7 @@ class DiskSimulatorGUI:
         scrollbar = ttk.Scrollbar(tree_container, orient=tk.VERTICAL, command=self.output_tree.yview)
         self.output_tree.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
-
-        # COLUMN 3: DISK VISUAL
+        
         visual_frame = ttk.LabelFrame(main_container, text="  Actuator & Platter Visual  ", padding=(12, 12, 12, 12))
         main_container.add(visual_frame, weight=2)
 
@@ -682,14 +678,14 @@ class DiskSimulatorGUI:
             mov = abs(to_pos - frm)
             algo_label = algo_name if i == 0 else ""
             row_tag = "even" if i % 2 == 0 else "odd"
-            row_id = self.output_tree.insert("", tk.END, values=(algo_label, frm, to_pos, f"{mov} cyl"), tags=(row_tag,))
+            row_id = self.output_tree.insert("", tk.END, values=(algo_label, frm, to_pos, mov), tags=(row_tag,))
             step_ids.append(row_id)
 
         total_mov = sum(abs(full_sequence[j + 1] - full_sequence[j]) for j in range(len(full_sequence) - 1))
         total_id = self.output_tree.insert(
             "",
             tk.END,
-            values=(f"TOTAL ({algo_name})", "", "", f"{total_mov} cyl"),
+            values=(f"TOTAL DISTANCE ({algo_name})", "", "", total_mov),
             tags=("total",),
         )
         self.output_tree.insert("", tk.END, values=("", "", "", ""), tags=("separator",))
