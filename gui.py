@@ -47,12 +47,12 @@ class DiskSimulatorGUI:
         input_frame = ttk.LabelFrame(main_container, text=" Disk Parameters ", padding=(15, 15, 15, 15))
         main_container.add(input_frame, weight=1)
 
-        ttk.Label(input_frame, text="Minimum Disk Cylinder:").pack(anchor=tk.W, pady=(5, 2))
+        ttk.Label(input_frame, text="Minimum Disk Range:").pack(anchor=tk.W, pady=(5, 2))
         self.entry_min = ttk.Entry(input_frame)
         self.entry_min.insert(0, "0")
         self.entry_min.pack(fill=tk.X, pady=(0, 12))
 
-        ttk.Label(input_frame, text="Maximum Disk Cylinder:").pack(anchor=tk.W, pady=(5, 2))
+        ttk.Label(input_frame, text="Maximum Disk Range:").pack(anchor=tk.W, pady=(5, 2))
         self.entry_max = ttk.Entry(input_frame)
         self.entry_max.insert(0, "199")
         self.entry_max.pack(fill=tk.X, pady=(0, 12))
@@ -86,10 +86,10 @@ class DiskSimulatorGUI:
         self.scan_frame = ttk.LabelFrame(input_frame, text="SCAN Direction", padding=(10, 12, 10, 10))
         self.scan_dir_var = tk.StringVar(value="right")
         ttk.Radiobutton(
-            self.scan_frame, text="Right / High (-> Max)", variable=self.scan_dir_var, value="right"
+            self.scan_frame, text="Moving Upward", variable=self.scan_dir_var, value="right"
         ).pack(anchor=tk.W, pady=2)
         ttk.Radiobutton(
-            self.scan_frame, text="Left / Low (-> Min)", variable=self.scan_dir_var, value="left"
+            self.scan_frame, text="Moving Downward", variable=self.scan_dir_var, value="left"
         ).pack(anchor=tk.W, pady=2)
         self.scan_frame.pack_forget()
 
@@ -115,7 +115,7 @@ class DiskSimulatorGUI:
         self.output_tree.heading("algorithm", text="Algorithm")
         self.output_tree.heading("from", text="From")
         self.output_tree.heading("to", text="To")
-        self.output_tree.heading("movement", text="Distance (Cylinders)")
+        self.output_tree.heading("movement", text="Distance")
 
         self.output_tree.column("algorithm", width=130, anchor=tk.W)
         self.output_tree.column("from", width=65, anchor=tk.CENTER)
