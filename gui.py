@@ -223,10 +223,11 @@ def apply_modern_theme(root):
 class DiskAnimationPanel:
     """Embeds the HDD platter, cylinder scale bar, HUD readout, and animated arm."""
 
-    def __init__(self, parent_frame, treeview=None):
+    def __init__(self, parent_frame, treeview=None, on_complete=None):
         self.parent = parent_frame
         self.root = parent_frame.winfo_toplevel()
         self.treeview = treeview
+        self.on_complete = on_complete
 
         self.raw_base = None
         self.raw_arm = None
@@ -420,6 +421,8 @@ class DiskAnimationPanel:
         if not self.seek_queue:
             self._set_status_dot(PALETTE["emerald"])
             self.hud_algo.config(text="SIMULATION COMPLETE", fg=PALETTE["emerald"])
+            if callable(self.on_complete):
+                self.on_complete()
             return
 
         kind, algo_label, frm_cyl, to_cyl, disk_min, disk_max, row_id = self.seek_queue.pop(0)
@@ -482,6 +485,7 @@ class DiskSimulatorGUI:
         self.root.title("PAK! TRACK, GANERN! — Disk Scheduling Studio")
         self.root.geometry("1320x740")
         self.root.minsize(1040, 640)
+        self.pending_seq_text = "FINAL SEQUENCE: —"
 
         logo_path = HERE / "logo.png"
         if logo_path.exists():
@@ -541,11 +545,9 @@ class DiskSimulatorGUI:
             fg=PALETTE["accent"],
         ).pack(pady=(2, 0))
 
-        # --- 3-COLUMN WORKSPACE ---
         main_container = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
         main_container.pack(fill=tk.BOTH, expand=True, padx=16, pady=(12, 16))
 
-        # COLUMN 1: PARAMETERS
         input_frame = ttk.LabelFrame(main_container, text="  Disk Parameters  ", padding=(16, 14, 16, 14))
         main_container.add(input_frame, weight=1)
 
@@ -595,10 +597,10 @@ class DiskSimulatorGUI:
         self.scan_frame = ttk.LabelFrame(input_frame, text="  SCAN Sweep Direction  ", padding=(12, 8, 12, 10))
         self.scan_dir_var = tk.StringVar(value="right")
         ttk.Radiobutton(
-            self.scan_frame, text="Moving Upward (→ High / Max)", variable=self.scan_dir_var, value="right"
+            self.scan_frame, text="Moving Upward (→ High)", variable=self.scan_dir_var, value="right"
         ).pack(anchor=tk.W, pady=3)
         ttk.Radiobutton(
-            self.scan_frame, text="Moving Downward (← Low / Min)", variable=self.scan_dir_var, value="left"
+            self.scan_frame, text="Moving Downward (← Low)", variable=self.scan_dir_var, value="left"
         ).pack(anchor=tk.W, pady=3)
         self.scan_frame.pack_forget()
 
@@ -621,10 +623,32 @@ class DiskSimulatorGUI:
             text="Configure parameters on the left and click Run Simulation.",
             style="Muted.TLabel",
         )
-        self.output_status.pack(anchor=tk.W, pady=(0, 8))
+        self.output_status.pack(side=tk.TOP, anchor=tk.W, pady=(0, 8))
+
+        seq_box = tk.Frame(
+            output_frame,
+            bg=PALETTE["hud_bg"],
+            padx=10,
+            pady=7,
+            highlightbackground=PALETTE["border"],
+            highlightthickness=1,
+        )
+        seq_box.pack(side=tk.BOTTOM, fill=tk.X, pady=(8, 0))
+
+        self.final_seq_label = tk.Label(
+            seq_box,
+            text="FINAL SEQUENCE: —",
+            bg=PALETTE["hud_bg"],
+            fg=PALETTE["accent"],
+            font=pick_font(["Cascadia Code", "Fira Code", "Consolas", "Courier New"], 9, "bold"),
+            justify=tk.LEFT,
+            anchor=tk.W,
+            wraplength=460,
+        )
+        self.final_seq_label.pack(fill=tk.X)
 
         tree_container = ttk.Frame(output_frame)
-        tree_container.pack(fill=tk.BOTH, expand=True)
+        tree_container.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
 
         columns = ("algorithm", "from", "to", "movement")
         self.output_tree = ttk.Treeview(tree_container, columns=columns, show="headings")
@@ -654,11 +678,18 @@ class DiskSimulatorGUI:
         scrollbar = ttk.Scrollbar(tree_container, orient=tk.VERTICAL, command=self.output_tree.yview)
         self.output_tree.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
-        
+
         visual_frame = ttk.LabelFrame(main_container, text="  Actuator & Platter Visual  ", padding=(12, 12, 12, 12))
         main_container.add(visual_frame, weight=2)
 
-        self.disk_animation = DiskAnimationPanel(visual_frame, treeview=self.output_tree)
+        self.disk_animation = DiskAnimationPanel(
+            visual_frame,
+            treeview=self.output_tree,
+            on_complete=self._reveal_final_sequence,
+        )
+
+    def _reveal_final_sequence(self):
+        self.final_seq_label.config(text=self.pending_seq_text)
 
     def on_algo_change(self, event):
         selected = self.algo_var.get()
@@ -694,6 +725,8 @@ class DiskSimulatorGUI:
 
     def run_process(self):
         self.disk_animation.stop()
+        self.final_seq_label.config(text="FINAL SEQUENCE: —")
+        self.pending_seq_text = "FINAL SEQUENCE: —"
 
         try:
             disk_min = int(self.entry_min.get().strip())
@@ -706,6 +739,9 @@ class DiskSimulatorGUI:
             messagebox.showerror("Input Error", "Please ensure all cylinder numbers and requests are valid integers.")
             return
 
+        if disk_min < 0 or disk_max < 0 or initial_head < 0 or any(r < 0 for r in requests):
+            messagebox.showerror("Validation Error", "Negative cylinder numbers are not allowed.")
+            return
         if disk_min >= disk_max:
             messagebox.showerror("Validation Error", "Minimum cylinder must be less than maximum cylinder.")
             return
@@ -744,10 +780,17 @@ class DiskSimulatorGUI:
                 res = run_scan(initial_head, requests, disk_min, disk_max, direction=direction)
                 seq = res[0] if isinstance(res, tuple) else res
                 full_seq = [initial_head] + list(seq)
-                label = f"SCAN ({direction.capitalize()})"
+                label = "SCAN (→ High)" if direction == "right" else "SCAN (← Low)"
                 step_ids, total_id = self.populate_treeview(label, full_seq)
                 runs.append((label, full_seq, step_ids, total_id))
 
+            seq_lines = [
+                f"{label}: {' -> '.join(str(cyl) for cyl in full_seq)}"
+                for label, full_seq, _, _ in runs
+            ]
+            self.pending_seq_text = (
+                "FINAL SEQUENCE:\n" + "\n".join(seq_lines) if seq_lines else "FINAL SEQUENCE: —"
+            )
             self.output_status.config(text=f"Loaded {len(runs)} run(s) • Range [{disk_min}..{disk_max}] • Head {initial_head}")
         except Exception as e:
             messagebox.showerror("Backend Error", f"Error executing algorithm: {str(e)}\nPlease check your backend modules.")
