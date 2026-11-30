@@ -1,6 +1,12 @@
 from SCAN import calculate_movement
 
-def print_sstf_results(initial_head, requests, sequence, movements, total_movement):
+
+def format_sequence(sequence):
+    """Formats a list of cylinder positions as 'a -> b -> c'."""
+    return " -> ".join(str(cyl) for cyl in sequence)
+
+
+def print_sstf_results(initial_head, requests, sequence, final_sequence, movements, total_movement):
     """Formatted output for the SSTF algorithm."""
     print(f"\n==================================================")
     print(f"      RESULT: SHORTEST SEEK TIME FIRST (SSTF)      ")
@@ -8,6 +14,7 @@ def print_sstf_results(initial_head, requests, sequence, movements, total_moveme
     print(f"Initial Head Position : {initial_head}")
     print(f"Original Request Queue: {requests}")
     print(f"Service Sequence      : {sequence}")
+    print(f"Final Sequence        : {format_sequence(final_sequence)}")
     print("\nMovement Breakdown:")
     print(f"{'From':<10} {'To':<10} {'Movement (Cylinders)'}")
     print("-" * 40)
@@ -15,6 +22,7 @@ def print_sstf_results(initial_head, requests, sequence, movements, total_moveme
         print(f"{curr:<10} {nxt:<10} {mov}")
     print("-" * 40)
     print(f"Total Head Movement: {total_movement} cylinders\n")
+
 
 def run_sstf(initial_head, requests):
     """
@@ -34,11 +42,13 @@ def run_sstf(initial_head, requests):
         pending.remove(closest)   # removes only ONE copy, so duplicates stay individual
         current = closest
 
+    final_sequence = [initial_head] + sequence
+
     if sequence:
         movements, total_movement = calculate_movement(sequence, initial_head)
     else:
         movements, total_movement = [], 0   # empty queue: nothing to move
 
-    print_sstf_results(initial_head, requests, sequence, movements, total_movement)
+    print_sstf_results(initial_head, requests, sequence, final_sequence, movements, total_movement)
 
     return sequence, total_movement
