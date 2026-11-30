@@ -1,3 +1,8 @@
+def format_sequence(sequence):
+    """Formats a list of cylinder positions as 'a -> b -> c'."""
+    return " -> ".join(str(cyl) for cyl in sequence)
+
+
 def calculate_movement(sequence, initial_head):
     """Helper function to calculate movement per step and total head movement."""
     total_movement = 0
@@ -12,7 +17,8 @@ def calculate_movement(sequence, initial_head):
         
     return movements, total_movement
 
-def print_scan_results(initial_head, requests, sequence, movements, total_movement, direction):
+
+def print_scan_results(initial_head, requests, sequence, final_sequence, movements, total_movement, direction):
     """Formatted output for SCAN algorithm."""
     print(f"\n==================================================")
     print(f"    RESULT: SCAN (ELEVATOR) - Moving {direction.capitalize()}   ")
@@ -20,6 +26,7 @@ def print_scan_results(initial_head, requests, sequence, movements, total_moveme
     print(f"Initial Head Position : {initial_head}")
     print(f"Original Request Queue: {requests}")
     print(f"Service Sequence      : {sequence}")
+    print(f"Final Sequence        : {format_sequence(final_sequence)}")
     print("\nMovement Breakdown:")
     print(f"{'From':<10} {'To':<10} {'Movement (Cylinders)'}")
     print("-" * 40)
@@ -27,6 +34,7 @@ def print_scan_results(initial_head, requests, sequence, movements, total_moveme
         print(f"{curr:<10} {nxt:<10} {mov}")
     print("-" * 40)
     print(f"Total Head Movement   : {total_movement} cylinders\n")
+
 
 def run_scan(initial_head, requests, disk_min=0, disk_max=199, direction=None):
     """Main SCAN algorithm logic with strict boundary handling."""
@@ -60,7 +68,8 @@ def run_scan(initial_head, requests, disk_min=0, disk_max=199, direction=None):
             sequence.append(disk_min)
         sequence.extend(right)
         
+    final_sequence = [initial_head] + sequence
     movements, total_movement = calculate_movement(sequence, initial_head)
-    print_scan_results(initial_head, requests, sequence, movements, total_movement, direction)
+    print_scan_results(initial_head, requests, sequence, final_sequence, movements, total_movement, direction)
 
     return sequence, movements, total_movement, direction
